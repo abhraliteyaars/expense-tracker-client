@@ -19,24 +19,22 @@ from langchain_openai import ChatOpenAI
 load_dotenv()
 
 SERVERS = {
-    "Simple calculator": {
-        "transport": "stdio",
-        "command": "/opt/homebrew/bin/uv",
-        "args": [
-            "run",
-            "--directory",
-            "/Users/abhranilpal/Documents/MCP/Local_server/demo_servers",
-            "fastmcp",
-            "run",
-            "/Users/abhranilpal/Documents/MCP/Local_server/demo_servers/src/demo_servers/simple_calculator.py",
-        ],
-    },
     "Expense-tracker": {
         "transport": "streamable_http",
         "url": "https://ai-nil-pal.fastmcp.app/mcp",
         "headers": {"Authorization": f"Bearer {os.environ['FASTMCP_API_KEY']}"},
     },
 }
+
+# The calculator is a local file, so it is left out when the app is deployed
+CALCULATOR_PROJECT = "/Users/abhranilpal/Documents/MCP/Local_server/demo_servers"
+CALCULATOR_FILE = f"{CALCULATOR_PROJECT}/src/demo_servers/simple_calculator.py"
+if os.path.exists(CALCULATOR_FILE):
+    SERVERS["Simple calculator"] = {
+        "transport": "stdio",
+        "command": "/opt/homebrew/bin/uv",
+        "args": ["run", "--directory", CALCULATOR_PROJECT, "fastmcp", "run", CALCULATOR_FILE],
+    }
 
 # Stops a confused model from calling tools forever
 MAX_TOOL_ROUNDS = 10
